@@ -1,98 +1,301 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { format } from 'date-fns';
+import * as Haptics from 'expo-haptics';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useRouter } from 'expo-router';
+import { Flame, Plus } from 'lucide-react-native';
+import React, { memo, useCallback, useMemo, useState } from 'react';
+import {
+  Dimensions,
+  FlatList,
+  SafeAreaView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import { Confetti } from '@/components/Confetti';
+import { HabitCard } from '@/components/HabitCard';
+import { BorderRadius, Colors, Shadows, Spacing } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useHabitStore } from '@/store/useHabitStore';
+
+const { width } = Dimensions.get('window');
+
+const ListHeader = memo(({ colors, stats, dateDisplay }: any) => {
+  return (
+    <View style={styles.headerSection}>
+      <View style={styles.topRow}>
+        <View>
+          <Text style={[styles.appName, { color: colors.text }]}>My Habits</Text>
+          <Text style={[styles.dateText, { color: colors.textSecondary }]}>{dateDisplay}</Text>
+        </View>
+      </View>
+
+      <LinearGradient
+        colors={[colors.primary, colors.secondary]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={styles.summaryCard}
+      >
+        <View style={styles.summaryInfo}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.summaryTitle}>Daily Progress</Text>
+            <Text style={styles.summarySubtitle}>
+              {stats.completed} of {stats.total} habits done
+            </Text>
+          </View>
+          <View style={styles.progressCircle}>
+            <Text style={styles.progressText}>{Math.round(stats.progress * 100)}%</Text>
+          </View>
+        </View>
+        <View style={styles.progressBarContainer}>
+          <View style={[styles.progressBarFill, { width: `${stats.progress * 100}%` }]} />
+        </View>
+      </LinearGradient>
+
+      <View style={styles.sectionHeader}>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>Today</Text>
+      </View>
+    </View>
+  );
+});
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  const router = useRouter();
+  const colorScheme = useColorScheme() ?? 'light';
+  const colors = Colors[colorScheme];
+  const { habits, toggleHabit } = useHabitStore();
+  const [showConfetti, setShowConfetti] = useState(false);
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+  const today = format(new Date(), 'yyyy-MM-dd');
+  const dateDisplay = format(new Date(), 'EEEE, MMMM do');
+
+  const habitsToday = useMemo(() => {
+    return habits.filter((habit) => {
+      if (habit.frequency === 'daily') return true;
+      const dayOfWeek = new Date().getDay();
+      return habit.days.includes(dayOfWeek);
+    });
+  }, [habits]);
+
+  const stats = useMemo(() => {
+    const total = habitsToday.length;
+    const completed = habitsToday.filter(h => h.completedDates.includes(today)).length;
+    const progress = total > 0 ? (completed / total) : 0;
+    return { total, completed, progress };
+  }, [habitsToday, today]);
+
+  const handleToggle = useCallback((id: string, currentlyCompleted: boolean) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    toggleHabit(id, today);
+    if (!currentlyCompleted) {
+      setShowConfetti(true);
+      setTimeout(() => setShowConfetti(false), 3000);
+    }
+  }, [today, toggleHabit]);
+
+  const handlePressHabit = useCallback((id: string) => {
+    router.push(`/habit/${id}`);
+  }, [router]);
+
+  const renderItem = ({ item, index }: any) => {
+    const isCompleted = item.completedDates.includes(today);
+    return (
+      <HabitCard
+        habit={item}
+        isCompleted={isCompleted}
+        colors={colors}
+        onToggle={handleToggle}
+        onPress={handlePressHabit}
+        index={index}
+      />
+    );
+  };
+
+  return (
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+      <StatusBar barStyle={colorScheme === 'dark' ? 'light-content' : 'dark-content'} />
+      <Confetti active={showConfetti} onFinished={() => setShowConfetti(false)} />
+
+      <FlatList
+        data={habitsToday}
+        keyExtractor={(item) => item.id}
+        renderItem={renderItem}
+        contentContainerStyle={styles.listContent}
+        ListHeaderComponent={<ListHeader colors={colors} stats={stats} dateDisplay={dateDisplay} />}
+        showsVerticalScrollIndicator={false}
+        ListEmptyComponent={
+          <View style={styles.emptyState}>
+            <View style={[styles.emptyIconContainer, { backgroundColor: colors.surface }]}>
+              <Flame size={48} color={colors.tabIconDefault} />
+            </View>
+            <Text style={[styles.emptyTitle, { color: colors.text }]}>
+              No tasks today
+            </Text>
+            <Text style={[styles.emptySubtitle, { color: colors.textSecondary }]}>
+              Add a new habit to get started on your journey.
+            </Text>
+            <TouchableOpacity
+              style={[styles.emptyButton, { backgroundColor: colors.primary }]}
+              onPress={() => router.push('/add-habit')}
+            >
+              <Plus size={20} color="#FFF" />
+              <Text style={styles.emptyButtonText}>Create First Habit</Text>
+            </TouchableOpacity>
+          </View>
+        }
+      />
+
+      <View style={styles.fabContainer}>
+        <TouchableOpacity
+          activeOpacity={0.8}
+          onPress={() => router.push('/add-habit')}
+          style={[styles.addButton, { backgroundColor: colors.primary }]}
+        >
+          <Plus color="#FFF" size={32} />
+        </TouchableOpacity>
+      </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
+  container: {
+    flex: 1,
+  },
+  listContent: {
+    padding: Spacing.lg,
+    paddingBottom: 120,
+  },
+  headerSection: {
+    marginBottom: Spacing.lg,
+  },
+  topRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: Spacing.lg,
+    paddingTop: Spacing.xs,
+  },
+  appName: {
+    fontSize: 28,
+    fontWeight: '800',
+  },
+  dateText: {
+    fontSize: 14,
+    fontWeight: '600',
+    marginTop: 2,
+  },
+  summaryCard: {
+    padding: Spacing.lg,
+    borderRadius: BorderRadius.xl,
+    ...Shadows.medium,
+  },
+  summaryInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: Spacing.lg,
+  },
+  summaryTitle: {
+    color: '#FFF',
+    fontSize: 20,
+    fontWeight: '800',
+  },
+  summarySubtitle: {
+    color: 'rgba(255,255,255,0.85)',
+    fontSize: 14,
+    fontWeight: '500',
+    marginTop: 2,
+  },
+  progressCircle: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    borderWidth: 2,
+    borderColor: '#FFF',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  progressText: {
+    color: '#FFF',
+    fontSize: 14,
+    fontWeight: '800',
+  },
+  progressBarContainer: {
+    height: 6,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    borderRadius: 3,
+    overflow: 'hidden',
+  },
+  progressBarFill: {
+    height: '100%',
+    backgroundColor: '#FFF',
+    borderRadius: 3,
+  },
+  sectionHeader: {
+    marginTop: Spacing.xl,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-end',
+  },
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: '800',
+  },
+  emptyState: {
+    alignItems: 'center',
+    paddingTop: 60,
+  },
+  emptyIconContainer: {
+    width: 90,
+    height: 90,
+    borderRadius: 45,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: Spacing.lg,
+    ...Shadows.light,
+  },
+  emptyTitle: {
+    fontSize: 20,
+    fontWeight: '800',
+    marginBottom: 8,
+  },
+  emptySubtitle: {
+    fontSize: 15,
+    textAlign: 'center',
+    paddingHorizontal: 40,
+    lineHeight: 22,
+    marginBottom: Spacing.xl,
+  },
+  emptyButton: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    paddingHorizontal: 24,
+    paddingVertical: 14,
+    borderRadius: BorderRadius.pill,
+    ...Shadows.medium,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  emptyButtonText: {
+    color: '#FFF',
+    fontSize: 16,
+    fontWeight: '700',
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
+  fabContainer: {
     position: 'absolute',
+    bottom: 30,
+    right: 24,
+    zIndex: 999,
+  },
+  addButton: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    justifyContent: 'center',
+    alignItems: 'center',
+    ...Shadows.medium,
   },
 });

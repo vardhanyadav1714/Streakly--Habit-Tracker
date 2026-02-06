@@ -1,50 +1,79 @@
-# Welcome to your Expo app 👋
+# Streakly – Habit Tracking, Simplified 🚀
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+[![Play Store](https://img.shields.io/badge/Google_Play-410099?style=for-the-badge&logo=google-play&logoColor=white)](https://play.google.com/store/apps/details?id=in.innovatixhub.streakly)
+[![React Native](https://img.shields.io/badge/React_Native-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://reactnative.dev/)
+[![Expo](https://img.shields.io/badge/Expo-000020?style=for-the-badge&logo=expo&logoColor=white)](https://expo.dev/)
 
-## Get started
+**Streakly** is a high-performance, aesthetically pleasing habit tracker designed to help users build consistency and achieve their goals. Built with a focus on buttery-smooth UX and offline-first reliability, it empowers users to stay motivated through visual streaks and smart reminders.
 
-1. Install dependencies
+## ✨ Features
 
+- **🎯 Personalised Habits**: Create daily habits or custom schedules (specific days of the week).
+- **🔥 Streak System**: Visualise progress with current and longest streak tracking for every habit.
+- **🔔 Smart Notifications**: 
+  - **Timed Reminders**: Gentle nudges at specific times.
+  - **Interval Reminders**: Periodic check-ins to keep you on track.
+- **🌓 Dynamic Themes**: Full support for Light, Dark, and System-based themes with premium gradients.
+- **🎉 Interactive UX**: Haptic feedback, smooth animations (Reanimated), and confetti celebrations on task completion.
+- **💾 Offline-First**: Instant data persistence using Zustand and AsyncStorage—no internet required.
+- **📊 Progress Visuals**: Real-time progress bars and daily completion stats.
+
+## 🛠️ Tech Stack
+
+- **Framework**: [Expo](https://expo.dev/) / [React Native](https://reactnative.dev/)
+- **Language**: TypeScript
+- **State Management**: [Zustand](https://github.com/pmndrs/zustand)
+- **Styling**: Vanilla Stylesheet with dynamic theme tokens
+- **Animations**: [React Native Reanimated](https://docs.swmansion.com/react-native-reanimated/) & [Expo Haptics](https://docs.expo.dev/versions/latest/sdk/haptics/)
+- **Icons**: [Lucide React Native](https://lucide.dev/)
+- **Date Handling**: [date-fns](https://date-fns.org/)
+- **Local Storage**: [AsyncStorage](https://react-native-async-storage.github.io/async-storage/)
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Node.js (Latest LTS)
+- Expo Go app on your mobile device (for testing)
+
+### Installation
+
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/your-username/streakly.git
+   cd streakly
+   ```
+
+2. **Install dependencies**
    ```bash
    npm install
    ```
 
-2. Start the app
-
+3. **Start the development server**
    ```bash
    npx expo start
    ```
 
-In the output, you'll find options to open the app in a
+4. **Run on device**
+   - Scan the QR code using Expo Go (Android) or the Camera app (iOS).
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## 📂 Project Structure
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```text
+├── app/               # Expo Router file-based navigation
+├── components/        # Reusable UI components (Cards, Modals, etc.)
+├── constants/         # Theme tokens (Colors, Spacing, Shadows)
+├── hooks/             # Custom React hooks (Theme, Notifications)
+├── services/          # API/Feature services (Notifications logic)
+├── store/             # Global state management (Zustand)
+└── assets/            # Branding, icons, and fonts
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## 📝 License
 
-## Learn more
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-To learn more about developing your project with Expo, look at the following resources:
+---
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Built with ❤️ for better habits.
 
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
